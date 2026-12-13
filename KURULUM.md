@@ -6,7 +6,7 @@ Bilgisayarınıza hiçbir şey kurmanız gerekmez; derlemeyi GitHub yapar.
 2. Bu klasörün içindeki her şeyi (gizli `.github` klasörü dahil) depoya yükleyin.
 3. Deponun **Actions** sekmesine girin, soldan **Derle (Windows ve Mac)** seçin, **Run workflow** düğmesine basın.
 4. 10–15 dakika sonra çalışma yeşil olunca deponun sağındaki **Releases** bölümünden (Hatır derleme N) indirin:
-   - `Hatir-Windows` → `Hatir-Kurulum-2.0.0.exe`
+   - `Hatir-Windows` → `Hatir-Kurulum-2.0.1.exe`
    - `Hatir-Mac` → Intel ve Apple çipli Mac için iki `.dmg`
 
 Yeni sürüm: `www/index.html` dosyasını değiştirip `package.json` içindeki `version` numarasını artırın, sonra 3. adımı tekrarlayın.
