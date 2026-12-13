@@ -6,8 +6,11 @@ Bilgisayarınıza hiçbir şey kurmanız gerekmez; derlemeyi GitHub yapar.
 2. Bu klasörün içindeki her şeyi (gizli `.github` klasörü dahil) depoya yükleyin.
 3. Deponun **Actions** sekmesine girin, soldan **Derle (Windows ve Mac)** seçin, **Run workflow** düğmesine basın.
 4. 10–15 dakika sonra çalışma yeşil olunca deponun sağındaki **Releases** bölümünden (Hatır derleme N) indirin:
-   - `Hatir-Windows` → `Hatir-Kurulum-2.0.2.exe`
-   - `Hatir-Mac` → Intel ve Apple çipli Mac için iki `.dmg`
+   - Windows → `Hatir-Kurulum.exe`
+   - Mac → `Hatir-Mac-arm64.dmg` (Apple çipli) ve `Hatir-Mac-x64.dmg` (Intel)
+
+Dosya adlarında sürüm numarası yoktur; bu yüzden müşteriye verilen indirme linkleri yeni sürümlerde de değişmez:
+`https://github.com/hatiruyg/hatir-masaustu/releases/latest/download/Hatir-Kurulum.exe`
 
 Yeni sürüm: `www/index.html` dosyasını değiştirip `package.json` içindeki `version` numarasını artırın, sonra 3. adımı tekrarlayın.
 

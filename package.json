@@ -1,7 +1,7 @@
 {
   "name": "hatir",
   "productName": "Hatır",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Esnaf ve hizmet işletmeleri için müşteri hatırlatma, randevu ve kasa programı",
   "author": "Hatır Yazılım",
   "license": "UNLICENSED",
@@ -20,12 +20,20 @@
     "appId": "com.hatir.app",
     "productName": "Hatır",
     "copyright": "© Hatır Yazılım",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["electron/**", "www/**", "build/icon.png", "package.json"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "build/icon.png",
+      "package.json"
+    ],
     "win": {
       "target": "nsis",
       "icon": "build/icon.png",
-      "artifactName": "Hatir-Kurulum-${version}.${ext}"
+      "artifactName": "Hatir-Kurulum.${ext}"
     },
     "nsis": {
       "oneClick": true,
@@ -33,13 +41,15 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Hatır",
-      "language": "1055"
+      "language": "1055",
+      "include": "build/installer.nsh"
     },
     "mac": {
       "target": "dmg",
       "icon": "build/icon.png",
       "category": "public.app-category.business",
-      "artifactName": "Hatir-${version}-${arch}.${ext}"
-    }
+      "artifactName": "Hatir-Mac-${arch}.${ext}"
+    },
+    "executableName": "Hatir"
   }
 }
