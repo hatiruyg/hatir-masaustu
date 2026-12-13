@@ -359,7 +359,7 @@ input.big{font-size:20px;padding:16px}.hello{background:var(--pri);color:#fff;bo
         <div class="row2"><div><label class="f" id="lWin">Kaç gün önce hatırlatılsın</label><input id="sWin" type="number" min="0"></div><div><label class="f">Kaç gün sonra takipten düşsün</label><input id="sLateMax" type="number" min="1"></div></div>
         <label class="f">Mesaj: yaklaşan / bugün</label><textarea id="sTplSoon"></textarea>
         <label class="f">Mesaj: gecikmiş</label><textarea id="sTplLate"></textarea>
-        <div class="vars hint">Alanlar: <code>{hitap}</code><code>{musteri}</code><code>{konu}</code><code>{islem}</code><code>{hizmet}</code><code>{tarih}</code><code>{gun}</code><code>{isletme}</code><code>{tel}</code></div>
+        <div class="vars hint">Alanlar: <code>{hitap}</code><code>{musteri}</code><code>{konu}</code><code>{islem}</code><code>{hizmet}</code><code>{tarih}</code><code>{gun}</code><code>{link}</code><code>{isletme}</code><code>{tel}</code></div>
         <div style="margin-top:14px"><button class="btn" onclick="saveSettings()">Kaydet</button></div>
       </div>
       <div class="card"><h2><span id="svcTitle">Hizmet türleri</span><button class="btn sm" onclick="svcModal()">+ Ekle</button></h2>
@@ -568,10 +568,13 @@ function info(r){const n=dueOf(r);if(!n)return{st:'none',next:null};const dl=day
  return{st,next:n,dl,gap:SEC.mode==='interval'?avgGap(r.cust):null}}
 const STCLS={late:'s-late',today:'s-today',soon:'s-soon',later:'s-later',appt:'s-appt',done:'s-done',lost:'s-lost',closed:'s-closed',none:'s-closed'};
 const badge=st=>`<span class="badge ${STCLS[st]}">${st==='none'?'—':SEC.st[st]}</span>`;
-function message(r,i){const c=cust(r.cust),t=svc(r.svc),s=D.settings;const tpl=i.st==='late'?s.tplLate:s.tplSoon;
+function message0(r,i){const c=cust(r.cust),t=svc(r.svc),s=D.settings;const tpl=i.st==='late'?s.tplLate:s.tplSoon;
  return tpl.replaceAll('{hitap}',c.hitap||c.name).replaceAll('{musteri}',c.name).replaceAll('{konu}',SEC.konu(r)).replaceAll('{islem}',t.msg||lc(t.name)).replaceAll('{hizmet}',t.name)
-  .replaceAll('{tarih}',fd(i.next)).replaceAll('{gun}',String(days(pd(r.date),today()))).replaceAll('{isletme}',s.name).replaceAll('{acente}',s.name).replaceAll('{tel}',s.phone).replaceAll('{hayvan}',r.subject||'').replaceAll('{plaka}',r.subject||'').replaceAll('{km}',(()=>{if(!SEC.vehicles)return'';const k=kmDue(r);return k?' · yaklaşık '+kmF(k.target)+' km':''})()).replaceAll('{link}',(typeof onLink==='function'&&OK().on&&onLink())?'Online randevu: '+onLink():'')
+  .replaceAll('{tarih}',fd(i.next)).replaceAll('{gun}',String(days(pd(r.date),today()))).replaceAll('{isletme}',s.name).replaceAll('{acente}',s.name).replaceAll('{tel}',s.phone).replaceAll('{hayvan}',r.subject||'').replaceAll('{plaka}',r.subject||'').replaceAll('{km}',(()=>{if(!SEC.vehicles)return'';const k=kmDue(r);return k?' · yaklaşık '+kmF(k.target)+' km':''})()).replaceAll('{link}','\u0000LINK\u0000')
   .replace(/[ \t]{2,}/g,' ').replace(/ ([,.])/g,'$1').replace(/^Merhaba ,/,'Merhaba,')}
+function message(r,i){let m=message0(r,i);const L=invLink(r);const line=L?'Randevu almak için: '+L:'';
+ if(m.includes('\u0000LINK\u0000'))m=m.replace('\u0000LINK\u0000',line);else if(line)m=m+'\n'+line;
+ return m.replace(/\n{3,}/g,'\n\n').trim()}
 function openItems(){return D.recs.map(r=>({r,i:info(r)})).filter(x=>['late','today','soon','appt'].includes(x.i.st)).sort((a,b)=>a.i.next-b.i.next)}
 function recLine(r){const t=svc(r.svc);const sub=r.subject?(isPlate(r.subject)?`<span class="plate">${esc(String(r.subject).toLocaleUpperCase('tr'))}</span>`:` · ${esc(r.subject)}`):'';
  const xs=SEC.fields.map(([k])=>r.x&&r.x[k]).filter(Boolean).map(esc).join(' · ');return `${esc(t.name)}${sub}${xs?`<span class="sub">${xs}</span>`:''}`}
@@ -643,6 +646,7 @@ function renderSet(){const s=D.settings;$('#sName').value=s.name;$('#sPhone').va
 function go(v){document.querySelectorAll('.side button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));window.scrollTo(0,0)}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
 function openM(h,wide){$('#md').innerHTML=h;$('#md').style.maxWidth=wide?'880px':'';$('#mb').classList.add('show')}
+function plTR(w){const v=(String(w).match(/[aeıioöuü]/gi)||['a']).pop().toLowerCase();return w+('eiöü'.includes(v)?'ler':'lar')}
 function closeM(){$('#mb').classList.remove('show')}
 const DESK=window.hatirDesktop||null;
 function openWA(r){const ph=phoneWA(cust(r.cust).phone),m=message(r,info(r));if(DESK&&DESK.whatsapp){DESK.whatsapp(ph,m,D.settings.waMode||'inapp');return}window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(m),'hatirwa')}
@@ -794,7 +798,7 @@ function staffModal(id){const s=id?D.staff.find(x=>x.id===id):{name:'',color:D.s
 function saveStaff(id){const v={name:$('#pN').value.trim(),color:window._col||0};if(!v.name)return alert('Ad gerekli.');if(id)Object.assign(D.staff.find(x=>x.id===id),v);else D.staff.push({id:uid(),...v});save();closeM();renderAll();toast('Kaydedildi')}
 function delStaff(id){if(D.appts.some(a=>a.staff===id&&live(a)&&a.date>=iso(today())&&a.status!=='done'))return alert('Bu kişinin ileri tarihli randevuları var; önce onları taşıyın.');if(!confirm('Silinsin mi?'))return;D.staff=D.staff.filter(s=>s.id!==id);save();closeM();renderAll()}
 function saveHours(){const h=D.settings.hours;h.open=$('#hOpen').value||'09:00';h.close=$('#hClose').value||'20:00';if(toM(h.close)<=toM(h.open))return alert('Kapanış açılıştan sonra olmalı.');h.slot=Number($('#hSlot').value);h.off=[...document.querySelectorAll('.hOffC:checked')].map(x=>Number(x.value));save();renderAll();toast('Çalışma saatleri kaydedildi')}
-function renderStaffSet(){const on=!!(SEC.calendar||SEC.groups);$('#staffCard').style.display=on?'':'none';if(!on)return;const h=D.settings.hours;$('#staffTitle').textContent=SEC.staffT+'lar ve çalışma saatleri';
+function renderStaffSet(){const on=!!(SEC.calendar||SEC.groups);$('#staffCard').style.display=on?'':'none';if(!on)return;const h=D.settings.hours;$('#staffTitle').textContent=plTR(SEC.staffT)+' ve çalışma saatleri';
  $('#staffList').innerHTML=D.staff.length?D.staff.map(s=>`<div class="hist"><span style="display:flex;gap:10px;align-items:center"><span style="width:14px;height:14px;border-radius:999px;background:${PAL[s.color%PAL.length][0]}"></span><b>${esc(s.name)}</b></span><button class="btn ghost sm" onclick="staffModal('${s.id}')">Düzenle</button></div>`).join(''):'<p class="hint">Henüz eklenmedi.</p>';
  $('#hOpen').value=h.open;$('#hClose').value=h.close;$('#hSlot').value=String(h.slot);
  $('#hOff').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" class="hOffC" value="${d}" ${h.off.includes(d)?'checked':''}> ${DAY[d]}</label>`).join('')}
@@ -806,6 +810,12 @@ const ONLINE_BASE='https://hatir-randevu.recgokmen.workers.dev';/* yayınlanan s
 const OK=()=>{const o=D.settings.online=D.settings.online||{on:false,id:'',secret:'',base:'',auto:true,ahead:14,showPrice:true,ack:[],seen:[]};o.ack=o.ack||[];o.seen=o.seen||[];return o};
 const onBase=()=>String(OK().base||ONLINE_BASE||'').replace(/\/$/,'');
 const onLink=()=>onBase()&&OK().id?onBase()+'/s/'+OK().id:'';
+/* Kişiye özel davet linki: müşteri adını/telefonunu yazmadan gün → saat → onay ile randevu alır */
+function invLink(r){const o=OK();if(!SEC.calendar||!o.on||!onLink())return '';const c=cust(r.cust);if(!c||!normP(c.phone))return onLink();
+ o.inv=o.inv||{};o.invq=o.invq||[];const now=Date.now();for(const k in o.inv)if(now-o.inv[k].t>30*864e5)delete o.inv[k];
+ let v=o.inv[r.id];if(!v||now-v.t>20*864e5){const a='abcdefghjkmnpqrstuvwxyz23456789';v={k:[...crypto.getRandomValues(new Uint8Array(10))].map(x=>a[x%a.length]).join(''),t:now};o.inv[r.id]=v;
+  o.invq.push({k:v.k,n:c.name,h:c.hitap||c.name,p:c.phone,s:[r.svc],st:r.staff||''});save0();clearTimeout(window._invT);window._invT=setTimeout(()=>onSync(),300);setTimeout(()=>onSync(),4000)}
+ return onLink()+'?k='+v.k}
 const slug=t=>String(t||'salon').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'salon';
 const rnd=(n,a='abcdefghjkmnpqrstuvwxyz23456789')=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>a[x%a.length]).join('');
 const normP=p=>{let x=String(p||'').replace(/\D/g,'');if(x.startsWith('90')&&x.length===12)x=x.slice(2);if(x.startsWith('0'))x=x.slice(1);return x};
@@ -816,11 +826,11 @@ const hashS=x=>{let h=0;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;re
 let _onT=null,_onBusy=false,_onIv=null;
 function onSoon(){if(!D||!SEC||!SEC.calendar)return;const o=OK();if(!o.id||!onBase())return;clearTimeout(_onT);_onT=setTimeout(onSync,2000)}
 async function onSync(){const o=OK();if(_onBusy||!SEC.calendar||!o.id||!onBase())return;if(!o.on&&o.pubInfo&&JSON.parse(o.pubOn||'false')===false)return;_onBusy=true;
- try{const body={ack:o.ack.slice()};const inf=JSON.stringify(onInfo());if(o.pubInfo!==hashS(inf))body.info=JSON.parse(inf);const bz=JSON.stringify(onBusy());if(o.pubBusy!==hashS(bz))body.busy=JSON.parse(bz);
+ try{const body={ack:o.ack.slice()};const invs=(o.invq||[]).slice();if(invs.length)body.invites=invs;const inf=JSON.stringify(onInfo());if(o.pubInfo!==hashS(inf))body.info=JSON.parse(inf);const bz=JSON.stringify(onBusy());if(o.pubBusy!==hashS(bz))body.busy=JSON.parse(bz);
   const r=await fetch(onBase()+'/api/salon/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+o.id+'.'+o.secret},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok){o.err=j.error==='id_taken'?'Bu link adı başka bir salonda kullanılıyor; linki yenileyin.':j.error==='no_db'?'Sunucuda veritabanı bağlı değil.':(j.error||'Sunucu hatası ('+r.status+')');save0();renderOnline();return}
-  if(body.info){o.pubInfo=hashS(inf);o.pubOn=JSON.stringify(!!o.on)}if(body.busy)o.pubBusy=hashS(bz);o.ack=o.ack.filter(x=>!body.ack.includes(x));
+  if(body.info){o.pubInfo=hashS(inf);o.pubOn=JSON.stringify(!!o.on)}if(body.busy)o.pubBusy=hashS(bz);o.ack=o.ack.filter(x=>!body.ack.includes(x));if(invs.length)o.invq=(o.invq||[]).filter(x=>!invs.includes(x));
   let n=0;for(const b of j.bookings||[]){if(!o.seen.includes(b.id)){onApply(b);o.seen.push(b.id);n++}if(!o.ack.includes(b.id))o.ack.push(b.id)}o.seen=o.seen.slice(-500);
   o.err='';o.last=new Date().toISOString();save0();if(n){renderAll();onSoon()}else renderOnline()}
  catch(e){o.err='Sunucuya ulaşılamadı. İnternet bağlantısını kontrol edin.';save0();renderOnline()}
